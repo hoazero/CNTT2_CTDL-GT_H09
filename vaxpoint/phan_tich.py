@@ -7,7 +7,6 @@ n là số khách tiêm trong danh sách.
 
 def tim_khach_tiem(ds_khach_tiem, ma_tiem):
     """Trả về chỉ số của khách tiêm có mã tiêm chủng ma_tiem, không có thì trả None."""
-    """độ phức tạo O(n) lý do là vì đây là 1 vòng lặp đơn"""
     for i in range(len(ds_khach_tiem)):
         if ds_khach_tiem[i]["ma_tiem"] == ma_tiem:
             return i
@@ -16,7 +15,6 @@ def tim_khach_tiem(ds_khach_tiem, ma_tiem):
 
 def loc_trung(ds_khach_tiem):
     """Trả về list mã tiêm chủng, bỏ các mã tiêm chủng bị ghi trùng, giữ thứ tự lần xuất hiện đầu tiên."""
-    """độ phức tạo O(n) lý do là vì đây là 1 vòng lặp đơn"""
     ket_qua = []
     for khach_tiem in ds_khach_tiem:
         if khach_tiem["ma_tiem"] not in ket_qua:
@@ -26,7 +24,6 @@ def loc_trung(ds_khach_tiem):
 
 def goi_het(ds_cho):
     """Gọi lần lượt từng khách tiêm ở đầu danh sách chờ vào phòng tiêm cho đến khi hết khách tiêm."""
-    """độ phức tạo O(n) lý do là vì đây là 1 vòng lặp đơn"""
     da_goi = []
     while len(ds_cho) > 0:
         khach_tiem = ds_cho.pop(0)

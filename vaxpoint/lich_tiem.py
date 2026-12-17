@@ -37,25 +37,22 @@ class LichTiem:
         """Có sẵn phần đặt lịch (làm mẫu cho Mục 4.3): thêm mã tiêm chủng vào cuối danh sách, ghi ("dat", ma_tiem).
         Dòng HOAN_THIEN bên dưới thuộc Mục 4.4: xoá hết các thao tác đang chờ làm lại."""
 
-        if ma_tiem in self.dat_tiem:
-            raise ValueError("đã có lịch tiêm")
         self.ds_tiem.append(ma_tiem)
         self._lich_su.push(("dat", ma_tiem))
-        self.lam_lai.clear()
         # HOAN_THIEN (Mục 4.4)
+        self._lam_lai = ArrayStack()
 
     def huy_tiem(self, ma_tiem):
         """Huỷ lần xuất hiện đầu tiên của ma_tiem, ghi ("huy", ma_tiem, vi_tri), trả True.
         Không có thì trả False, không ghi gì.
         Mục 4.4: huỷ thành công thì xoá hết các thao tác đang chờ làm lại."""
 
-        try:
-            vitri=self.ds_tiem.index(ma_tiem)
-        except ValueError:
+        if ma_tiem not in self.ds_tiem:
             return False
-        self.ds_tiem.pop(vitri)
-        self._lich_su.push("huy",ma_tiem,vitri)
-        self.lam_lai.clear()
+        vi_tri = self.ds_tiem.index(ma_tiem)
+        self.ds_tiem.pop(vi_tri)
+        self._lich_su.push(("huy", ma_tiem, vi_tri))
+        self._lam_lai = ArrayStack()
         return True
 
     def hoan_tac(self):
@@ -65,16 +62,14 @@ class LichTiem:
 
         if self._lich_su.is_empty():
             return None
-        thao_tac=self._lich_su.pop()
-        if thao_tac[0]=="đạt":
-            _, ma_tiem = thao_tac
-            self.ds_tiem.remove(ma_tiem)
+        thao_tac = self._lich_su.pop()
+        if thao_tac[0] == "dat":
+            self.ds_tiem.pop()      # mã vừa đặt luôn nằm cuối danh sách
         else:
-            _, ma_tiem, vitri = thao_tac
-            self.ds_tiem.insert(vitri, ma_tiem)
-            self._lam_lai.push(thao_tac)
-
-            return thao_tac[1]
+            _, ma_tiem, vi_tri = thao_tac
+            self.ds_tiem.insert(vi_tri, ma_tiem)
+        self._lam_lai.push(thao_tac)
+        return thao_tac[1]
 
     def lam_lai(self):
         """Mục 4.4. Làm lại thao tác ở đỉnh _lam_lai trực tiếp trên ds_tiem (không gọi dat_tiem, huy_tiem),
@@ -82,7 +77,7 @@ class LichTiem:
         if self._lam_lai.is_empty():
             return None
         thao_tac=self._lam_lai.pop()
-        if thao_tac[0] == "đạt":
+        if thao_tac[0] == "dat":
             _, ma_tiem=thao_tac
             self.ds_tiem.append(ma_tiem)
         else:
